@@ -12,8 +12,24 @@ export class CapacityScheduler {
     flopsTier: number,
     requiredTokens: number
   ): WorkloadAllocation {
+    if (typeof nodeId !== "string" || nodeId.trim().length === 0) {
+      throw new Error("Invalid nodeId: must be a non-empty string");
+    }
+
+    if (!Number.isFinite(vramMb)) {
+      throw new Error("Invalid vramMb: must be a finite number");
+    }
+
     if (vramMb < 16384) {
       throw new Error("Insufficient VRAM to schedule batch: 16GB required");
+    }
+
+    if (!Number.isInteger(flopsTier) || flopsTier <= 0) {
+      throw new Error("Invalid flopsTier: must be a positive integer");
+    }
+
+    if (!Number.isFinite(requiredTokens) || requiredTokens <= 0) {
+      throw new Error("Invalid requiredTokens: must be a positive number");
     }
 
     const batchSize = Math.min(Math.floor(vramMb / 2048), 32);
