@@ -35,9 +35,23 @@ It allows decentralized edge computing hardware (GPU clusters, NPU nodes, edge A
 - **`src/depin-client.ts`**: Kite Chain Viem/Ethers provider client with automated gas-free fee relayer dispatch.
 - **`test/depin.test.ts`**: Comprehensive automated unit test suite.
 
+### Contract Method Reference
+
+| Method | Parameters | Behavior |
+| --- | --- | --- |
+| `registerComputeNode` | `hardwareFingerprint` (TEE-derived `bytes32`), `vramMb`, `flopsTier` | Registers a node and locks its staking bond; reverts if the fingerprint is already registered. |
+| `submitComputeProof` | `nodeId`, `workloadHash`, `executionLatencyMs` | Records a PoPC response for an active challenge; reverts when latency exceeds the configured bound. |
+| `claimEarnedRewards` | `nodeId` | Transfers accrued x402 streaming rewards to the node operator; reverts when the balance is zero. |
+| `slashNonCompliantNode` | `nodeId`, `fraudProof` | Verifies a fraud proof and slashes the node's bond; callable only by the slashing authority. |
+
 ---
 
 ## 🚀 Quick Start
+
+### Prerequisites
+
+- Node.js 18+ and npm 9+
+- Access to a Kite Chain RPC endpoint (testnet chain ID `2368`, mainnet chain ID `2366`)
 
 ### Installation
 
@@ -47,6 +61,15 @@ cd kite-depin-compute-attestation
 npm install
 npm test
 ```
+
+### Typical Node Lifecycle
+
+1. **Fingerprint the hardware** — call `src/hardware-fingerprint.ts` to validate the TEE enclave report and derive the `bytes32` hardware fingerprint and VRAM capacity.
+2. **Register the node** — submit `registerComputeNode(fingerprint, vramMb, flopsTier)` through `src/depin-client.ts`; the client relays the transaction gas-free via the fee relayer.
+3. **Answer PoPC challenges** — when a challenge is issued, run the workload and call `submitComputeProof(nodeId, workloadHash, executionLatencyMs)` within the latency bound.
+4. **Claim rewards** — call `claimEarnedRewards(nodeId)` to withdraw accrued x402 streaming payouts.
+
+> **Note:** Nodes that miss liveness checks or exceed latency bounds become eligible for `slashNonCompliantNode`. Keep the enclave attestation fresh and monitor challenge windows.
 
 ---
 
