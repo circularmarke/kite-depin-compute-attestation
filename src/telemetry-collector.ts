@@ -24,9 +24,7 @@ export class TelemetryCollectorDaemon {
   }
 
   public recordTelemetry(packet: NodeTelemetryPacket): void {
-    if (packet.gpus.length === 0) {
-      throw new Error("Invalid telemetry packet: at least 1 GPU device must be present");
-    }
+    this.assertHasGpuDevices(packet);
     this.packetHistory.push(packet);
     this.pruneOldPackets(packet.timestamp);
   }
@@ -43,6 +41,12 @@ export class TelemetryCollectorDaemon {
       }
     }
     return totalGpus > 0 ? totalUtil / totalGpus : 0;
+  }
+
+  private assertHasGpuDevices(packet: NodeTelemetryPacket): void {
+    if (packet.gpus.length === 0) {
+      throw new Error("Invalid telemetry packet: at least 1 GPU device must be present");
+    }
   }
 
   private pruneOldPackets(currentTime: number): void {
