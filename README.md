@@ -44,6 +44,19 @@ It allows decentralized edge computing hardware (GPU clusters, NPU nodes, edge A
 | `claimEarnedRewards` | `nodeId` | Transfers accrued x402 streaming rewards to the node operator; reverts when the balance is zero. |
 | `slashNonCompliantNode` | `nodeId`, `fraudProof` | Verifies a fraud proof and slashes the node's bond; callable only by the slashing authority. |
 
+### Input Validation & Boundary Checks
+
+Before any transaction is relayed, the client SDK and contract enforce defensive boundary checks so malformed or out-of-range inputs fail fast with a clear error instead of producing a wasted on-chain revert:
+
+- **Hardware fingerprint**: must be a well-formed `bytes32` hex string (non-zero, exactly 32 bytes); malformed or truncated values are rejected by `src/hardware-fingerprint.ts`.
+- **VRAM capacity (`vramMb`)**: must be a positive integer within the supported hardware range; zero, negative, or non-integer values are rejected.
+- **FLOPS tier (`flopsTier`)**: must be an integer within the configured tier bounds.
+- **Execution latency (`executionLatencyMs`)**: must be a non-negative integer; values exceeding the configured latency bound are rejected before submission.
+- **Reward claims**: `claimEarnedRewards` reverts when the accrued balance is zero, and the client surfaces this as a typed error rather than broadcasting a no-op transaction.
+- **Node identifiers**: `nodeId` and `workloadHash` values are validated as `bytes32` before being passed to the contract.
+
+These checks are purely defensive: public method signatures and on-chain ABI remain unchanged.
+
 ---
 
 ## 🚀 Quick Start
