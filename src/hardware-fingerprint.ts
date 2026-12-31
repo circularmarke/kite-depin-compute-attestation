@@ -12,6 +12,12 @@ export interface HardwareSpec {
   flopsTier: number;
 }
 
+/** Minimum VRAM (in MB) required for decent LLM inference. */
+const MIN_VRAM_MB = 16384;
+
+/** Minimum FLOPS tier required for decent LLM inference. */
+const MIN_FLOPS_TIER = 1;
+
 /**
  * Derives and validates hardware fingerprints for DePIN compute nodes.
  */
@@ -44,6 +50,6 @@ export class HardwareFingerprintEngine {
    */
   public static validateMinimumCapacity(spec: HardwareSpec): boolean {
     // Minimum 16GB VRAM for decent LLM inference
-    return spec.vramMb >= 16384 && spec.flopsTier >= 1;
+    return spec.vramMb >= MIN_VRAM_MB && spec.flopsTier >= MIN_FLOPS_TIER;
   }
 }
