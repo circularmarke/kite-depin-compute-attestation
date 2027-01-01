@@ -22,6 +22,10 @@ describe("Kite DePIN Compute Attestation Test Suite", () => {
     const fp1 = HardwareFingerprintEngine.generateFingerprint(spec, "measurement-abc");
     const fp2 = HardwareFingerprintEngine.generateFingerprint(spec, "measurement-abc");
     assert.strictEqual(fp1, fp2);
+
+    // Same hardware with a different TEE measurement must yield a distinct fingerprint
+    const fp3 = HardwareFingerprintEngine.generateFingerprint(spec, "measurement-xyz");
+    assert.notStrictEqual(fp1, fp3);
   });
 
   it("should prepare valid node registration payload via client", () => {
