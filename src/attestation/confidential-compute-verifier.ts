@@ -17,4 +17,19 @@ export class ConfidentialComputeVerifier {
   public static hashEnclavePayload(payload: Buffer): string {
     return crypto.createHash('sha256').update(payload).digest('hex');
   }
+
+  public static assertVerifyReportHashEdgeCases(): void {
+    const payload = Buffer.from('kite-depin-attestation');
+    const digest = this.hashEnclavePayload(payload);
+
+    if (!this.verifyReportHash(digest, `0x${digest.toUpperCase()}`)) {
+      throw new Error('Expected 0x-prefixed mixed-case report hash to match digest');
+    }
+    if (this.verifyReportHash(digest, '0xdeadbeef')) {
+      throw new Error('Expected mismatched report data to fail verification');
+    }
+    if (!this.verifyReportHash('', '')) {
+      throw new Error('Expected empty report hashes to compare equal');
+    }
+  }
 }
